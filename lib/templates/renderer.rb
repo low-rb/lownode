@@ -16,6 +16,9 @@ module Low
       # The HTTP verb actions, which a node has when it does "include Controller".
       CONTROLLER_ACTIONS = %i[get query post put patch delete].freeze
 
+      # What a method that takes no keywords is given, like render without event:, rather than a new empty hash each time.
+      NO_KEYWORDS = {}.freeze
+
       # Accepts all arguments but only sends each method the arguments it takes, like initialize(limit:) and render(event:).
       # Defined with "def" rather than "define_method" because a block with keyword arguments is slower to call.
       # Without a body there's no response, so no headers are made for one, like a parent route's side_effect that a
@@ -59,7 +62,7 @@ module Low
         base.extend(ClassMethods)
       end
 
-      # Each method's keyword names, or :all for one that takes **.
+      # Each node class's methods' keyword names, by method name, or :all for one that takes **.
       def self.keyword_names
         @keyword_names ||= {}
       end
@@ -88,6 +91,15 @@ module Low
           @template = Template.new(template:, params:, engine:, namespace:)
         end
 
+        # A method defined again, like when a file reloads or LowType redefines it, can take other keywords, as can a
+        # subclass's, so every node's are read again.
+        # Only a method defined on a node class clears them. A method a node gets from a module it includes, like an
+        # initialize, is read once, so if that module is reloaded with other keywords the node still passes the old ones.
+        def method_added(name)
+          Renderer.keyword_names.clear
+          super
+        end
+
         # Whether the node does anything for the action, like render with a template, or a side_effect it defines. A
         # router can skip an event no node handles, like a parent route's side_effect.
         def handles?(action)
@@ -103,20 +115,20 @@ module Low
 
           template = action == :render && @template
 
-          node = new(**accepted_keywords(instance_method(:initialize), kwargs))
+          node = new(**accepted_keywords(:initialize, kwargs))
           return [node, node.render_template(**kwargs)] if template
 
           # The action is public, as method_defined? doesn't include private methods.
-          [node, node.__send__(action, **accepted_keywords(instance_method(action), kwargs))]
+          [node, node.__send__(action, **accepted_keywords(action, kwargs))]
         end
 
         # The keywords the method takes, like Antlers::Keywords.accepted, but with its params read once for each method,
-        # as reading them makes new objects every time. A method that's defined again, like when a file reloads, is a
-        # different method, so its params are read again.
+        # as reading them, and even looking the method up, makes new objects every time.
         # When the method takes every keyword given, like a node's initialize(event:), they're passed as they are.
-        def accepted_keywords(method, kwargs)
-          names = Renderer.keyword_names[method] ||= keyword_names(method.parameters)
+        def accepted_keywords(method_name, kwargs)
+          names = (Renderer.keyword_names[self] ||= {})[method_name] ||= keyword_names(instance_method(method_name).parameters)
           return kwargs if names == :all || kwargs.all? { |key, _| names.include?(key) }
+          return NO_KEYWORDS if names.empty?
 
           kwargs.slice(*names)
         end

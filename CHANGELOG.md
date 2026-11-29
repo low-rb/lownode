@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Minor features that don't break backwards compatibility are released as patches.
 
+## Unreleased
+
+### Changed
+
+- The keywords a node's methods take are kept by class and method name, so a node's action no longer looks up its methods on each event. A method defined on a node class reads them again
+- A method that takes no keywords, like `render`, is given the same empty hash each time rather than a new one
+
 ## 0.5.18
 
 ### Changed
