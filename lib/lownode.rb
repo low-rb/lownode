@@ -68,6 +68,14 @@ class LowNode
       node.tick(**Antlers::Keywords.accepted(node.method(:tick), kwargs))
     end
 
+    # Keeps what the node renders as a component for some seconds, like "cache 300", by its props, the locale and the
+    # app's context. A render that calls Antlers::ComponentCache.skip! isn't kept, like one that reads the logged in user.
+    def cache(seconds)
+      @cache_seconds = seconds
+    end
+
+    attr_reader :cache_seconds
+
     def inherited(child)
       child.include LowType
       increase_count

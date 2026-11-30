@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Minor features that don't break backwards compatibility are released as patches.
 
+## Unreleased
+
+### Added
+
+- `cache 300` keeps what a node renders as a component for that many seconds. See `Antlers::ComponentCache`.
+
 ## 0.5.19
 
 ### Changed
