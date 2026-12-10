@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Minor features that don't break backwards compatibility are released as patches.
 
+## 0.5.21
+
+### Added
+
+- A node's `on '/path' do |event|` block responds with what it returns like a render does. It's faster than `observe` as no node is made
+
 ## 0.5.20
 
 ### Added
