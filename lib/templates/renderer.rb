@@ -100,6 +100,11 @@ module Low
           super
         end
 
+        # Observe a route with a block whose value is the response like "on '/' do |event|".
+        def on(key = nil, **key_actions, &block)
+          super { |event| response_event(body: block.call(event), event:) }
+        end
+
         # Whether the node does anything for the action, like render with a template, or a side_effect it defines. A
         # router can skip an event no node handles, like a parent route's side_effect.
         def handles?(action)

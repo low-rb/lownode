@@ -30,5 +30,5 @@ Gem::Specification.new do |spec|
   spec.add_dependency 'lowtype', '~> 1.6'
   
   spec.add_dependency 'antlers', '~> 1.7'
-  spec.add_dependency 'observers'
+  spec.add_dependency 'observers', '~> 1.2'
 end
