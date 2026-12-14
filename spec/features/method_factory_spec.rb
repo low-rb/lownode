@@ -67,6 +67,10 @@ RSpec.describe 'Method Factory' do
       it 'renders child' do
         expect(RBX::ParentNode.render.response.body.read).to eq('<html><p>I&#39;m a child</p></html>')
       end
+
+      it 'passes props that are nil or false to the child' do
+        expect(RBX::MaybeParentNode.render.response.body.read).to eq('<html><p>[] [false]</p></html>')
+      end
     end
   end
 end

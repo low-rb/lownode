@@ -51,11 +51,18 @@ module Low
           # The event keyword is already a local variable on this binding.
           next if param == :event
 
-          variable = props[param] || kwargs[param] || raise(ArgumentError, "Missing argument: '#{param}'")
-          current_binding.local_variable_set(param, variable)
+          current_binding.local_variable_set(param, passed_value(param, props, kwargs))
         end
 
         template.engine.render(ast: template.ast, current_binding:, parent_binding:, slot_node:, context:)
+      end
+
+      # A prop passed as nil or false is still passed. Only a prop that wasn't passed at all is missing.
+      def passed_value(param, props, kwargs)
+        return props[param] if props.key?(param)
+        return kwargs[param] if kwargs.key?(param)
+
+        raise ArgumentError, "Missing argument: '#{param}'"
       end
 
       def self.included(base)
